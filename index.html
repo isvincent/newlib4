@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  a { color: #0d9488; }
+  a:hover { color: #0f766e; }
+  @keyframes floaty { 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-10px); } }
+  @keyframes pop { 0%{ transform: scale(.7); opacity:0; } 60%{ transform: scale(1.08); } 100%{ transform: scale(1); opacity:1; } }
+  @keyframes shake { 0%,100%{ transform: translateX(0);} 20%,60%{ transform: translateX(-6px);} 40%,80%{ transform: translateX(6px);} }
+  @keyframes fall { 0%{ transform: translateY(-20vh) rotate(0); opacity:1;} 100%{ transform: translateY(110vh) rotate(720deg); opacity:1;} }
+  @keyframes sheen { 0%{ background-position: -200% 0;} 100%{ background-position: 200% 0;} }
+  ::selection { background: #fde68a; }
+</style>
+</helmet>
+<div style="min-height:100vh;font-family:'Noto Sans TC',sans-serif;background:radial-gradient(1200px 600px at 10% -5%,#dbeafe 0%,transparent 55%),radial-gradient(1000px 600px at 100% 0%,#fce7f3 0%,transparent 50%),linear-gradient(180deg,#fefce8 0%,#f0fdfa 100%);color:#1f2937;padding:0 16px 80px;">
+
+  <button onClick="{{ toggleSound }}" title="音效開關" style="position:fixed;top:16px;right:16px;z-index:50;width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;font-size:22px;font-weight:900;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.18);background:{{ soundBtnBg }};">{{ soundIcon }}</button>
+
+  <div style="max-width:860px;margin:0 auto;">
+
+    <!-- HERO -->
+    <header style="text-align:center;padding:48px 20px 32px;">
+      <h1 style="margin:18px 0 8px;font-size:clamp(30px,6.4vw,52px);font-weight:900;line-height:1.15;background:linear-gradient(90deg,#0891b2,#0d9488,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent;">楊梅高中圖書館<br>新生利用教育</h1>
+      <p style="margin:10px auto 0;max-width:560px;font-size:clamp(16px,3vw,19px);color:#475569;line-height:1.7;">歡迎加入梅高！花幾分鐘讀完下方說明，再挑戰 10 題小測驗，就能順利成為圖書館達人。</p>
+      <div style="margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <span style="background:#fff;border:2px solid #99f6e4;color:#0f766e;font-weight:700;padding:8px 16px;border-radius:999px;font-size:15px;">📖 環境與規則</span>
+        <span style="background:#fff;border:2px solid #fbcfe8;color:#be185d;font-weight:700;padding:8px 16px;border-radius:999px;font-size:15px;">❓ 常見問題</span>
+        <span style="background:#fff;border:2px solid #ddd6fe;color:#6d28d9;font-weight:700;padding:8px 16px;border-radius:999px;font-size:15px;">✏️ 十題測驗</span>
+      </div>
+    </header>
+
+    <!-- STUDENT INFO -->
+    <section style="background:#fff;border-radius:24px;padding:26px 22px;box-shadow:0 14px 34px rgba(2,6,23,.08);border:1px solid #e2e8f0;margin-bottom:26px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+        <div style="width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#22d3ee,#0891b2);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:900;">👤</div>
+        <h2 style="margin:0;font-size:clamp(20px,3.6vw,24px);font-weight:900;">填寫你的基本資料</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
+        <label style="display:flex;flex-direction:column;gap:7px;font-weight:700;font-size:15px;color:#334155;">班級
+          <input value="{{ klass }}" onChange="{{ onKlass }}" placeholder="例：101" style="font-family:inherit;font-size:17px;padding:13px 14px;border:2px solid #e2e8f0;border-radius:13px;outline:none;color:#0f172a;" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:7px;font-weight:700;font-size:15px;color:#334155;">座號
+          <input value="{{ seat }}" onChange="{{ onSeat }}" placeholder="例：25" style="font-family:inherit;font-size:17px;padding:13px 14px;border:2px solid #e2e8f0;border-radius:13px;outline:none;color:#0f172a;" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:7px;font-weight:700;font-size:15px;color:#334155;">姓名
+          <input value="{{ name }}" onChange="{{ onName }}" placeholder="例：陳小梅" style="font-family:inherit;font-size:17px;padding:13px 14px;border:2px solid #e2e8f0;border-radius:13px;outline:none;color:#0f172a;" />
+        </label>
+      </div>
+    </section>
+
+    <!-- READING CONTENT -->
+    <div style="display:flex;align-items:center;gap:10px;margin:6px 4px 16px;">
+      <span style="font-size:26px;">📚</span>
+      <h2 style="margin:0;font-size:clamp(22px,4vw,28px);font-weight:900;">第一部分：圖書館使用說明</h2>
+    </div>
+    <p style="margin:0 4px 18px;color:#64748b;font-size:15px;">點一下每個標題即可展開閱讀，讀完再作答會更有把握喔！</p>
+
+    <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="4">
+      <section style="background:#fff;border-radius:20px;margin-bottom:16px;box-shadow:0 8px 22px rgba(2,6,23,.06);border:1px solid #eef2f7;overflow:hidden;">
+        <button onClick="{{ sec.onToggle }}" style="width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:none;cursor:pointer;padding:18px 20px;background:{{ sec.headBg }};color:#fff;font-family:inherit;">
+          <span style="flex:none;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;">{{ sec.icon }}</span>
+          <span style="flex:1;font-size:clamp(17px,3.2vw,21px);font-weight:900;">{{ sec.title }}</span>
+          <span style="flex:none;font-size:24px;font-weight:900;transition:transform .2s;transform:{{ sec.caret }};">▾</span>
+        </button>
+        <sc-if value="{{ sec.open }}" hint-placeholder-val="{{ true }}">
+          <ul style="list-style:none;margin:0;padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px;">
+            <sc-for list="{{ sec.items }}" as="it" hint-placeholder-count="3">
+              <li style="display:flex;gap:12px;align-items:flex-start;font-size:clamp(15px,2.8vw,17.5px);line-height:1.75;color:#334155;">
+                <span style="flex:none;margin-top:9px;width:9px;height:9px;border-radius:50%;background:{{ sec.dot }};"></span>
+                <span style="text-wrap:pretty;">{{ it }}</span>
+              </li>
+            </sc-for>
+          </ul>
+        </sc-if>
+      </section>
+    </sc-for>
+
+    <!-- FAQ -->
+    <div style="display:flex;align-items:center;gap:10px;margin:34px 4px 16px;">
+      <span style="font-size:26px;">💡</span>
+      <h2 style="margin:0;font-size:clamp(22px,4vw,28px);font-weight:900;">第二部分：常見問題 Q&amp;A</h2>
+    </div>
+    <sc-for list="{{ faqs }}" as="f" hint-placeholder-count="4">
+      <div style="background:#fff;border-radius:16px;margin-bottom:12px;border:1px solid #eef2f7;box-shadow:0 5px 16px rgba(2,6,23,.05);overflow:hidden;">
+        <button onClick="{{ f.onToggle }}" style="width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:none;cursor:pointer;padding:16px 18px;background:#fff;font-family:inherit;color:#0f172a;">
+          <span style="flex:none;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#f472b6,#db2777);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;">Q{{ f.num }}</span>
+          <span style="flex:1;font-size:clamp(15px,2.9vw,18px);font-weight:700;">{{ f.q }}</span>
+          <span style="flex:none;font-size:20px;color:#db2777;font-weight:900;transform:{{ f.caret }};transition:transform .2s;">＋</span>
+        </button>
+        <sc-if value="{{ f.open }}" hint-placeholder-val="{{ true }}">
+          <div style="padding:2px 18px 18px 64px;font-size:clamp(15px,2.8vw,17px);line-height:1.8;color:#475569;text-wrap:pretty;">{{ f.a }}</div>
+        </sc-if>
+      </div>
+    </sc-for>
+
+    <!-- QUIZ -->
+    <div style="display:flex;align-items:center;gap:10px;margin:38px 4px 8px;">
+      <span style="font-size:26px;">✏️</span>
+      <h2 style="margin:0;font-size:clamp(22px,4vw,28px);font-weight:900;">第三部分：闖關小測驗</h2>
+    </div>
+    <div style="position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#f0fdfa 70%,rgba(240,253,250,0));padding:10px 4px 12px;margin-bottom:8px;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="flex:1;height:14px;border-radius:999px;background:#e2e8f0;overflow:hidden;">
+          <div style="height:100%;width:{{ progressPct }};background:linear-gradient(90deg,#34d399,#0d9488);border-radius:999px;transition:width .3s;"></div>
+        </div>
+        <span style="font-weight:900;color:#0f766e;font-size:15px;white-space:nowrap;">已答 {{ answeredCount }} / 10</span>
+      </div>
+    </div>
+
+    <sc-for list="{{ quiz }}" as="q" hint-placeholder-count="10">
+      <section style="background:#fff;border-radius:20px;padding:22px 20px;margin-bottom:16px;box-shadow:0 8px 22px rgba(2,6,23,.06);border:1px solid #eef2f7;">
+        <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:16px;">
+          <span style="flex:none;width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;">{{ q.num }}</span>
+          <h3 style="margin:0;padding-top:3px;font-size:clamp(16px,3.1vw,20px);font-weight:900;line-height:1.55;text-wrap:pretty;">{{ q.text }}</h3>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <sc-for list="{{ q.options }}" as="opt" hint-placeholder-count="4">
+            <button onClick="{{ opt.onSelect }}" style="{{ opt.style }}">
+              <span style="{{ opt.badgeStyle }}">{{ opt.letter }}</span>
+              <span style="flex:1;">{{ opt.text }}</span>
+              <span style="font-weight:900;font-size:18px;">{{ opt.mark }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ q.showExplain }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:#f0fdfa;border:1px dashed #5eead4;font-size:15px;line-height:1.7;color:#0f766e;">✔ 正解：{{ q.answerText }}</div>
+        </sc-if>
+      </section>
+    </sc-for>
+
+    <!-- REFLECTION -->
+    <section style="background:#fff;border-radius:20px;padding:22px 20px;margin:22px 0 16px;box-shadow:0 8px 22px rgba(2,6,23,.06);border:1px solid #eef2f7;">
+      <label style="display:flex;flex-direction:column;gap:10px;font-weight:900;font-size:clamp(17px,3.2vw,20px);color:#0f172a;">
+        <span style="display:flex;align-items:center;gap:10px;">💬 學習心得 <span style="font-weight:400;font-size:14px;color:#94a3b8;">（選填，寫下你今天學到或想問的事）</span></span>
+        <textarea value="{{ reflection }}" onChange="{{ onReflection }}" rows="4" placeholder="例如：原來漫畫只能在館內看，下次要記得帶學生證……" style="font-family:inherit;font-size:16px;line-height:1.7;padding:14px;border:2px solid #e2e8f0;border-radius:14px;outline:none;resize:vertical;color:#0f172a;"></textarea>
+      </label>
+    </section>
+
+    <!-- SUBMIT -->
+    <div style="text-align:center;margin:24px 0;">
+      <sc-if value="{{ notSubmitted }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ submit }}" style="border:none;cursor:pointer;font-family:inherit;font-weight:900;font-size:clamp(19px,4vw,23px);color:#fff;padding:18px 44px;border-radius:999px;background:linear-gradient(90deg,#f59e0b,#f43f5e,#ec4899);background-size:200% auto;box-shadow:0 14px 30px rgba(244,63,94,.35);">🚀 交卷並送出</button>
+      </sc-if>
+      <sc-if value="{{ errorMsg }}" hint-placeholder-val="{{ false }}">
+        <p style="margin:14px 0 0;color:#dc2626;font-weight:700;font-size:16px;animation:shake .4s;">{{ errorMsg }}</p>
+      </sc-if>
+    </div>
+
+    <!-- RESULT -->
+    <sc-if value="{{ submitted }}" hint-placeholder-val="{{ false }}">
+      <section style="text-align:center;background:linear-gradient(160deg,#ffffff,#f0fdfa);border-radius:26px;padding:34px 22px;margin:8px 0 20px;box-shadow:0 18px 40px rgba(13,148,136,.16);border:2px solid #99f6e4;animation:pop .45s;">
+        <div style="font-size:clamp(20px,4vw,26px);font-weight:900;color:#0f766e;">{{ resultTitle }}</div>
+        <div style="margin:14px auto;font-size:clamp(52px,14vw,84px);font-weight:900;line-height:1;background:linear-gradient(90deg,#0891b2,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent;">{{ score }}<span style="font-size:.4em;color:#94a3b8;"> / 10 題</span></div>
+        <p style="margin:6px auto 18px;max-width:460px;color:#475569;font-size:17px;line-height:1.7;">{{ resultMsg }}</p>
+        <div style="display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:999px;font-weight:700;font-size:16px;background:{{ sendBg }};color:{{ sendColor }};">{{ sendStatusText }}</div>
+        <div style="margin-top:18px;">
+          <button onClick="{{ retry }}" style="border:2px solid #0d9488;background:#fff;color:#0f766e;cursor:pointer;font-family:inherit;font-weight:700;font-size:15px;padding:11px 22px;border-radius:999px;">重新檢視答案</button>
+        </div>
+      </section>
+    </sc-if>
+
+    <footer style="text-align:center;color:#94a3b8;font-size:13px;margin-top:34px;line-height:1.8;">楊梅高中圖書館 · 新生利用教育<br>祝你在梅高的閱讀旅程順利愉快 🌱</footer>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  webappUrl = "https://script.google.com/macros/s/AKfycbyFs9KNkOEIuTm0vGySDijYkR8QvV1ZbEQeXlh6h_QKoM8Jiq3-jds5DzXrjkm15YoY/exec";
+  preRef = React.createRef();
+
+  state = {
+    klass: "", seat: "", name: "", reflection: "",
+    soundOn: true,
+    openContent: { 0: true },
+    openFaq: {},
+    answers: {},
+    submitted: false, score: 0,
+    errorMsg: "",
+    sendStatus: "idle",
+    codeOpen: false,
+    copyLabel: "📋 複製程式碼",
+  };
+
+  sections = [
+    { title: "一、環境導覽", icon: "🏛", headBg: "linear-gradient(135deg,#22d3ee,#0891b2)", dot: "#0891b2", items: [
+      "圖書館一樓設有辦公區、讀者服務櫃台、期刊區、資訊檢索區、梅高特藏區、討論室和閱讀區，二樓為書庫和閱讀區。啟明樓一樓為喜閱學堂、四樓為紅土藝術空間。",
+      "館舍開放時間為 08:00～16:00，第 8 堂為館務處理時間，未上輔導課的同學可以入館自習；打掃時間不得入館使用（例外者需獲導師同意）。",
+    ]},
+    { title: "二、圖書借還及續借規則", icon: "🔄", headBg: "linear-gradient(135deg,#34d399,#059669)", dot: "#059669", items: [
+      "借書請由一樓進入圖書館，至二樓書庫找書／取書，再到一樓櫃台完成借書程序。",
+      "查詢圖書資源：點選「學校首頁／圖書館圖書查詢」，可用關鍵字、ISBN 等查詢館藏。",
+      "借書：請攜帶學生證，每人最多可借 4 本，借期 2 週，並於開放日 16:00 前完成借書程序。",
+      "續借：想延長借期，請於到期日前 1～2 日到圖書館或圖書查詢系統辦理，續借期為 2 週。",
+      "還書：出借之圖書須於到期前，至一樓讀者服務櫃台辦理歸還。",
+      "逾期：逾期歸還者將暫停圖書借閱權利，累計每本書的逾期天數即為暫停借閱權限的天數。",
+    ]},
+    { title: "三、圖書館使用注意事項", icon: "⚠", headBg: "linear-gradient(135deg,#fbbf24,#f59e0b)", dot: "#f59e0b", items: [
+      "館內不得使用手機（教師授課所需除外）。",
+      "一樓當月期刊雜誌不外借，過期雜誌則移至二樓書庫供讀者外借。",
+      "線上資源、電子書請由學校首頁點選進入閱讀和借用（部分資源限校內閱讀）。",
+      "一樓陳列當日報紙，圖書館至少保存最近二週內的報紙供查閱。",
+      "資訊檢索電腦不可連線任何不當網頁，違者經查證、記錄後將受校規警告以上處分。",
+      "影印、列印請自備悠遊卡（餘額 10 元以上）：黑白每頁 2 元、彩色每頁 6 元。",
+      "掃描請自備悠遊卡，只需過卡，無需付費。",
+      "梅高特藏區（梅岡風、畢業紀念冊、梅高青年等刊物）與漫畫書籍，皆僅供館內閱讀，不開放外借。",
+      "一樓播放公播音樂，中午播放 25 分鐘新聞；公播版影音光碟限教職員借用，家用版光碟不得公播使用。",
+    ]},
+    { title: "四、進入圖書館後注意事項", icon: "🚸", headBg: "linear-gradient(135deg,#a78bfa,#7c3aed)", dot: "#7c3aed", items: [
+      "不可攜帶飲食（含礦泉水）、書包等私人物品入館。",
+      "不可大聲喧嘩、製造髒亂，並避免奔跑，嚴禁把椅子當玩樂工具或破壞公物。",
+      "上課時間進入圖書館須攜帶學生證登記並獲教師同意，未帶學生證者不得留館。",
+      "圖書館各區不外借作為製作海報、畢業紀念冊等非閱讀活動之用途。",
+      "全區設有監控系統與圖書 RFID 安全系統，若有不當使用行為，圖書館有權暫停同學的使用權利。",
+    ]},
+  ];
+
+  faqData = [
+    { q: "每個學生一次可以借幾本書？可以借多久？", a: "每人最多可借 4 本，每本書借期 2 週。想延長借書時間，可於到期日前到圖書館或上圖書館網頁線上辦理續借，最長續借期為 2 週。" },
+    { q: "我要找書，該怎麼找？", a: "可自行上本校的圖書查詢系統：學校首頁 →「圖書館圖書查詢」→ 選擇關鍵字、ISBN 等 → 開始查詢。" },
+    { q: "我借的書逾期了，怎麼辦？", a: "建議盡快將書歸還以免權益受損。逾期歸還的天數，即為暫停借閱權限的天數。" },
+    { q: "漫畫區的漫畫可以借回家看嗎？", a: "不行喔！一樓當月期刊及二樓漫畫都只限館內閱讀。" },
+    { q: "如何申請借用圖書館？", a: "個人借用：上課時間入館須攜帶學生證登記，並經導師或任課老師簽署洽公證明後方可使用。班級借用：需經導師同意，由班長或圖書股長提前至圖書館預約，同一時段以一個班級為原則（教師借用優先於班級借用）。" },
+    { q: "我想影印、列印資料，圖書館可以借我影印卡嗎？", a: "請自備悠遊卡作為影印、列印使用。黑白每頁 2 元，彩色每頁 6 元。" },
+    { q: "圖書館可以掃描資料嗎？", a: "可以，圖書館設有事務機可掃描。需使用悠遊卡過卡，但不收費。" },
+    { q: "我可以帶自己的書進圖書館閱讀嗎？", a: "可以，但不得攜帶書包以及任何食物、飲料進入圖書館。" },
+    { q: "我可以借學校的影音光碟（DVD）回家欣賞嗎？", a: "學生可借用家用版影片，但請勿公播使用；公播版影片僅限教職同仁借用於公播。" },
+    { q: "中午午休不想睡覺，可以到圖書館嗎？", a: "若無特殊原因，午休時間仍請回教室休息；如有急需處理的特殊事件，須經導師同意（備有同意文件）才能留館。圖書館不會發給到館或消除缺曠紀錄的任何證明。" },
+    { q: "如何推薦圖書館購買新書？", a: "可進入本校新書推薦系統：圖書館網頁 → 登入個人帳號 → 填寫推薦內容 → 由圖書館審核。" },
+  ];
+
+  quizData = [
+    { text: "每位學生一次最多可以借幾本書？", options: ["2 本", "3 本", "4 本", "6 本"], answer: 2 },
+    { text: "一般圖書的借期是多久？", options: ["1 週", "2 週", "3 週", "1 個月"], answer: 1 },
+    { text: "辦理續借後，最長可再延長多久？", options: ["3 天", "1 週", "2 週", "1 個月"], answer: 2 },
+    { text: "圖書館館舍的開放時間是？", options: ["07:00～17:00", "08:00～16:00", "09:00～18:00", "全天開放"], answer: 1 },
+    { text: "使用影印機印「彩色」文件，每頁費用是多少？", options: ["2 元", "4 元", "6 元", "免費"], answer: 2 },
+    { text: "關於在館內使用手機，下列何者正確？", options: ["隨時都可以使用", "原則上不得使用（教師授課除外）", "只有午休可以用", "接電話一律可以"], answer: 1 },
+    { text: "二樓漫畫與一樓當月期刊的借閱方式是？", options: ["可借回家 2 週", "只限館內閱讀，不外借", "可借回家 1 週", "需付費才能外借"], answer: 1 },
+    { text: "圖書逾期未還會有什麼後果？", options: ["罰錢每天 5 元", "沒有任何影響", "依逾期天數暫停借閱權限", "直接記過"], answer: 2 },
+    { text: "進入圖書館時，下列哪項是「不可以」的？", options: ["安靜閱讀", "攜帶礦泉水入館", "使用資訊檢索電腦查資料", "在討論室討論"], answer: 1 },
+    { text: "使用圖書館事務機「掃描」資料需要付費嗎？", options: ["每頁 2 元", "每頁 6 元", "需過悠遊卡，但不收費", "完全不用過卡"], answer: 2 },
+  ];
+
+  gasCode = [
+    "// 楊梅高中圖書館新生利用教育 — Google Apps Script",
+    "// 部署：擴充功能 > Apps Script > 貼上 > 部署為網頁應用程式(存取權:任何人)",
+    "",
+    "var SHEET_ID = '1EwTkKKIuMtsBoeDNBIVrePd48XAanMf5RacB9QNdxww';",
+    "var SHEET_NAME = '記錄';",
+    "",
+    "function doPost(e) {",
+    "  try {",
+    "    var ss = SpreadsheetApp.openById(SHEET_ID);",
+    "    var sheet = ss.getSheetByName(SHEET_NAME);",
+    "    if (!sheet) { sheet = ss.insertSheet(SHEET_NAME); }",
+    "    if (sheet.getLastRow() === 0) {",
+    "      sheet.appendRow(['填答日期時間','班級','座號','姓名','答對題數','心得內容']);",
+    "    }",
+    "    var d = JSON.parse(e.postData.contents);",
+    "    sheet.appendRow([",
+    "      new Date(),",
+    "      d.class || '',",
+    "      d.seat || '',",
+    "      d.name || '',",
+    "      d.score,",
+    "      d.reflection || ''",
+    "    ]);",
+    "    return ContentService",
+    "      .createTextOutput(JSON.stringify({ result: 'success' }))",
+    "      .setMimeType(ContentService.MimeType.JSON);",
+    "  } catch (err) {",
+    "    return ContentService",
+    "      .createTextOutput(JSON.stringify({ result: 'error', message: String(err) }))",
+    "      .setMimeType(ContentService.MimeType.JSON);",
+    "  }",
+    "}",
+    "",
+    "function doGet() {",
+    "  return ContentService.createTextOutput('圖書館利用教育 Web App 運作中');",
+    "}",
+  ].join("\n");
+
+  // ---- audio ----
+  ensureAudio() { if (!this.actx) { try { this.actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } return this.actx; }
+  tone(freq, dur, type, vol, when) {
+    if (!this.state.soundOn) return;
+    var ctx = this.ensureAudio(); if (!ctx) return;
+    if (ctx.state === "suspended") ctx.resume();
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    o.connect(g); g.connect(ctx.destination);
+    var t = ctx.currentTime + (when || 0);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.14, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  sfxTap() { this.tone(520, 0.07, "triangle", 0.1); }
+  sfxCorrect() { this.tone(660, 0.11, "sine", 0.14); this.tone(880, 0.16, "sine", 0.13, 0.09); }
+  sfxWrong() { this.tone(160, 0.28, "sawtooth", 0.1); }
+  sfxSuccess() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.32, "triangle", 0.14, i * 0.11)); }
+  sfxToggle() { this.tone(this.state.soundOn ? 300 : 620, 0.08, "square", 0.1); }
+
+  // ---- handlers ----
+  set = (k) => (e) => this.setState({ [k]: e.target.value, errorMsg: "" });
+  toggleSound = () => { this.setState({ soundOn: !this.state.soundOn }, () => this.sfxToggle()); };
+  toggleContent = (i) => () => { this.sfxTap(); const o = Object.assign({}, this.state.openContent); o[i] = !o[i]; this.setState({ openContent: o }); };
+  toggleFaq = (i) => () => { this.sfxTap(); const o = Object.assign({}, this.state.openFaq); o[i] = !o[i]; this.setState({ openFaq: o }); };
+  toggleCode = () => { this.sfxTap(); this.setState({ codeOpen: !this.state.codeOpen }); };
+
+  selectOption = (qi, oi) => () => {
+    if (this.state.submitted) return;
+    const a = Object.assign({}, this.state.answers); a[qi] = oi;
+    this.setState({ answers: a, errorMsg: "" });
+    this.sfxTap();
+  };
+
+  copyCode = () => {
+    const txt = this.preRef.current ? this.preRef.current.textContent : this.gasCode;
+    const done = () => { this.sfxTap(); this.setState({ copyLabel: "✅ 已複製！" }); setTimeout(() => this.setState({ copyLabel: "📋 複製程式碼" }), 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(done, done); }
+    else { done(); }
+  };
+
+  submit = () => {
+    const s = this.state;
+    if (!s.klass.trim() || !s.seat.trim() || !s.name.trim()) { this.sfxWrong(); this.setState({ errorMsg: "請先填寫班級、座號與姓名！" }); return; }
+    const unanswered = this.quizData.some((q, i) => s.answers[i] == null);
+    if (unanswered) { this.sfxWrong(); this.setState({ errorMsg: "還有題目沒作答，請完成全部 10 題再交卷！" }); return; }
+    let score = 0;
+    this.quizData.forEach((q, i) => { if (s.answers[i] === q.answer) score++; });
+    this.setState({ submitted: true, score: score, errorMsg: "" });
+    if (score >= 8) this.sfxSuccess(); else if (score >= 5) this.sfxCorrect(); else this.sfxWrong();
+    this.sendToSheet(score);
+  };
+
+  retry = () => { this.sfxTap(); this.setState({ submitted: false }); };
+
+  sendToSheet(score) {
+    const s = this.state;
+    const payload = {
+      timestamp: new Date().toLocaleString("zh-TW", { hour12: false }),
+      class: s.klass.trim(), seat: s.seat.trim(), name: s.name.trim(),
+      score: score, total: 10, reflection: s.reflection.trim(),
+    };
+    if (!this.webappUrl || this.webappUrl.indexOf("XXXXXXX") !== -1) {
+      this.setState({ sendStatus: "unset" }); return;
+    }
+    this.setState({ sendStatus: "sending" });
+    fetch(this.webappUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+    }).then(() => this.setState({ sendStatus: "ok" }))
+      .catch(() => this.setState({ sendStatus: "err" }));
+  }
+
+  renderVals() {
+    const s = this.state;
+    const answeredCount = this.quizData.filter((q, i) => s.answers[i] != null).length;
+
+    const sections = this.sections.map((sec, i) => ({
+      title: sec.title, icon: sec.icon, items: sec.items, headBg: sec.headBg, dot: sec.dot,
+      open: !!s.openContent[i], caret: s.openContent[i] ? "rotate(180deg)" : "rotate(0deg)",
+      onToggle: this.toggleContent(i),
+    }));
+
+    const faqs = this.faqData.map((f, i) => ({
+      num: i + 1, q: f.q, a: f.a,
+      open: !!s.openFaq[i], caret: s.openFaq[i] ? "rotate(45deg)" : "rotate(0deg)",
+      onToggle: this.toggleFaq(i),
+    }));
+
+    const letters = ["A", "B", "C", "D", "E"];
+    const quiz = this.quizData.map((q, qi) => {
+      const sel = s.answers[qi];
+      const options = q.options.map((text, oi) => {
+        const isSel = sel === oi;
+        const isCorrect = oi === q.answer;
+        let bg = "#fff", border = "#e5e7eb", color = "#1f2937", badgeBg = "#eef2f7", badgeColor = "#64748b", mark = "";
+        if (!s.submitted) {
+          if (isSel) { bg = "#ecfeff"; border = "#22d3ee"; badgeBg = "#0891b2"; badgeColor = "#fff"; }
+        } else {
+          if (isCorrect) { bg = "#ecfdf5"; border = "#34d399"; badgeBg = "#059669"; badgeColor = "#fff"; color = "#065f46"; mark = "✔"; }
+          else if (isSel) { bg = "#fef2f2"; border = "#f87171"; badgeBg = "#dc2626"; badgeColor = "#fff"; color = "#991b1b"; mark = "✘"; }
+          else { bg = "#fff"; border = "#eef2f7"; color = "#94a3b8"; badgeBg = "#f1f5f9"; badgeColor = "#cbd5e1"; }
+        }
+        return {
+          text, letter: letters[oi], mark,
+          onSelect: this.selectOption(qi, oi),
+          style: "display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 15px;border:2px solid " + border + ";border-radius:14px;background:" + bg + ";color:" + color + ";cursor:" + (s.submitted ? "default" : "pointer") + ";font-family:inherit;font-size:clamp(15px,2.7vw,17.5px);font-weight:500;transition:all .15s;",
+          badgeStyle: "flex:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;background:" + badgeBg + ";color:" + badgeColor + ";",
+        };
+      });
+      return {
+        num: qi + 1, text: q.text, options,
+        showExplain: s.submitted && sel !== q.answer,
+        answerText: q.options[q.answer],
+      };
+    });
+
+    // send status pill
+    const sendMap = {
+      idle: ["", "", ""],
+      sending: ["⏳ 資料傳送中…", "#fef9c3", "#a16207"],
+      ok: ["✅ 已成功送出到圖書館紀錄！", "#dcfce7", "#15803d"],
+      err: ["⚠ 送出失敗，請截圖畫面並通知老師。", "#fee2e2", "#b91c1c"],
+      unset: ["ℹ 尚未設定送出網址，成績已顯示（請老師填入 Web App 網址）。", "#e0f2fe", "#0369a1"],
+    };
+    const sm = sendMap[s.sendStatus] || sendMap.idle;
+
+    const score = s.score;
+    let resultTitle = "完成挑戰！", resultMsg = "";
+    if (score >= 9) { resultTitle = "🏆 圖書館達人！"; resultMsg = "太厲害了，規則幾乎全記住，歡迎常來圖書館！"; }
+    else if (score >= 7) { resultTitle = "🌟 表現優異！"; resultMsg = "大部分都答對囉，把錯的題目再看一次就滿分了！"; }
+    else if (score >= 5) { resultTitle = "👍 及格通過！"; resultMsg = "基本觀念沒問題，回頭複習上方說明會更熟練。"; }
+    else { resultTitle = "💪 再接再厲！"; resultMsg = "沒關係，把上面的說明再讀一遍，你一定會進步！"; }
+
+    return {
+      klass: s.klass, seat: s.seat, name: s.name, reflection: s.reflection,
+      onKlass: this.set("klass"), onSeat: this.set("seat"), onName: this.set("name"), onReflection: this.set("reflection"),
+      soundOn: s.soundOn, soundIcon: s.soundOn ? "🔊" : "🔇",
+      soundBtnBg: s.soundOn ? "linear-gradient(135deg,#34d399,#0d9488)" : "#94a3b8",
+      toggleSound: this.toggleSound,
+      sections, faqs, quiz,
+      answeredCount, progressPct: (answeredCount * 10) + "%",
+      submit: this.submit, retry: this.retry,
+      submitted: s.submitted, notSubmitted: !s.submitted,
+      errorMsg: s.errorMsg,
+      score: score, resultTitle, resultMsg,
+      sendStatusText: sm[0], sendBg: sm[1], sendColor: sm[2],
+      codeOpen: s.codeOpen, toggleCode: this.toggleCode,
+      codeCaret: s.codeOpen ? "rotate(180deg)" : "rotate(0deg)",
+      copyCode: this.copyCode, copyLabel: s.copyLabel, preRef: this.preRef,
+      gasCode: this.gasCode,
+    };
+  }
+}
+</script>
+</body>
+</html>
